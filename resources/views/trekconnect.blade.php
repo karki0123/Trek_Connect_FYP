@@ -1,606 +1,683 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TrekConnect — Nepal Trekking Portal</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: #f0f6ff;
-      color: #0f172a;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>TrekConnect Nepal</title>
 
-    /* Top Bar */
-    .top-bar {
-      background-color: #0c2d57;
-      color: #dbeafe;
-      font-size: 12px;
-      padding: 8px 20px;
-    }
-    .top-bar-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .role-badge {
-      color: #93c5fd;
-      font-weight: 600;
-    }
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
 
-    /* Navbar */
-    header {
-      background-color: #ffffff;
-      border-bottom: 1px solid #bfdbfe;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    }
-    .nav-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      text-align: left;
-    }
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background-color: #1d4ed8;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .brand-title span {
-      color: #2563eb;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: #64748b;
-    }
+        :root {
+            --navy: #102D4A;
+            --mint: #55E6B0;
+            --white: #F7F8F5;
+        }
 
-    .nav-links {
-      display: flex;
-      gap: 8px;
-      background-color: #eff6ff;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #dbeafe;
-    }
-    .nav-btn {
-      padding: 8px 16px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #1e3a8a;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    /* Main Container */
-    main {
-      flex: 1;
-      max-width: 1140px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 28px 20px;
-    }
-    .hidden {
-      display: none !important;
-    }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--navy);
+        }
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 36px 28px;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.18);
-      margin-bottom: 28px;
-    }
-    .hero-tag {
-      display: inline-block;
-      background-color: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    .hero h1 {
-      font-size: 30px;
-      font-weight: 800;
-      line-height: 1.2;
-      max-width: 680px;
-    }
-    .hero p {
-      margin-top: 10px;
-      color: #dbeafe;
-      font-size: 15px;
-      max-width: 640px;
-      line-height: 1.5;
-    }
-    .hero-actions {
-      margin-top: 22px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .btn-white {
-      background-color: #ffffff;
-      color: #1d4ed8;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-outline-white {
-      background-color: rgba(15, 23, 42, 0.25);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      padding: 10px 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
 
-    .user-banner {
-      margin-top: 20px;
-      background-color: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 10px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 14px;
-    }
+        .navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 25px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            color: white;
+        }
 
-    /* Route Cards */
-    .section-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 14px;
-    }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background-color: #ffffff;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card h3 {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .pill-blue {
-      background-color: #dbeafe;
-      color: #1d4ed8;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .card p {
-      font-size: 13px;
-      color: #475569;
-      margin-top: 4px;
-    }
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+        }
 
-    /* Auth Forms */
-    .auth-box {
-      max-width: 440px;
-      margin: 0 auto;
-      background-color: #ffffff;
-      border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    }
-    .auth-header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    .auth-header h2 {
-      font-size: 24px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .auth-header p {
-      font-size: 13px;
-      color: #64748b;
-      margin-top: 4px;
-    }
-    .form-group {
-      margin-bottom: 14px;
-    }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e3a8a;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #93c5fd;
-      border-radius: 9px;
-      font-size: 14px;
-      color: #0f172a;
-      background-color: #ffffff;
-    }
-    .form-group input:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-    .btn-primary {
-      width: 100%;
-      padding: 11px 16px;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .btn-primary:hover {
-      background-color: #1d4ed8;
-    }
-    .status-box {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-    }
-    .status-success {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #93c5fd;
-    }
-    .status-error {
-      background-color: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
-    }
-    .auth-switch {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 13px;
-      color: #475569;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #2563eb;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: underline;
-    }
+        .brand span, .auth-brand span { color: var(--mint); }
 
-    /* Footer */
-    footer {
-      background-color: #ffffff;
-      border-top: 1px solid #bfdbfe;
-      padding: 14px 20px;
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-    }
-  </style>
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .nav-login {
+            border: 1px solid white;
+            padding: 10px 20px;
+            border-radius: 30px;
+        }
+
+        .nav-register {
+            background: var(--mint);
+            color: var(--navy) !important;
+            padding: 11px 21px;
+            border-radius: 30px;
+        }
+
+        /* LANDING PAGE HERO - UPDATED NEPAL IMAGE */
+
+        .hero {
+            min-height: 760px;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 10% 70px;
+            color: white;
+            background:
+                linear-gradient(90deg, rgba(8,28,47,.88), rgba(8,28,47,.25)),
+                url('https://commons.wikimedia.org/wiki/Special:FilePath/Mardi_Himal_basecamp_panorama.jpg?width=2000')
+                center/cover no-repeat;
+        }
+
+        .hero-content { max-width: 720px; }
+
+        .eyebrow {
+            color: var(--mint);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(48px, 6vw, 82px);
+            line-height: 1.08;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 span { color: var(--mint); }
+
+        .hero-description {
+            max-width: 560px;
+            color: rgba(255,255,255,.85);
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        .primary-btn {
+            border: none;
+            background: var(--mint);
+            color: var(--navy);
+            padding: 15px 27px;
+            border-radius: 35px;
+            font-weight: 800;
+            transition: .25s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(85,230,176,.25);
+        }
+
+        .outline-btn {
+            margin-left: 10px;
+            padding: 14px 25px;
+            color: white;
+            border: 1px solid white;
+            border-radius: 35px;
+            background: transparent;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            gap: 45px;
+            margin-top: 60px;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 24px;
+            color: var(--mint);
+        }
+
+        .stat small { color: rgba(255,255,255,.75); }
+
+        .section { padding: 85px 8%; }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-heading small {
+            color: #15966B;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .section-heading h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 40px;
+            margin-top: 10px;
+        }
+
+        .trek-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .trek-card {
+            background: white;
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(16,45,74,.08);
+            transition: .25s;
+        }
+
+        .trek-card:hover { transform: translateY(-6px); }
+
+        .trek-card img {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .trek-info { padding: 20px; }
+        .trek-info h3 { margin-bottom: 8px; }
+        .trek-info p { font-size: 13px; color: #718096; }
+
+        /* LOGIN AND REGISTER SHARE ONE LAYOUT */
+
+        .auth-section {
+            min-height: 760px;
+            padding: 100px 7%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                linear-gradient(rgba(10,34,55,.65), rgba(10,34,55,.65)),
+                url('https://commons.wikimedia.org/wiki/Special:FilePath/Annapurna_South_and_Machapuchare_from_Ghandruk_2.jpg?width=1800')
+                center/cover no-repeat;
+        }
+
+        .auth-layout {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 590px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,.3);
+        }
+
+        .auth-photo {
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+            background:
+                linear-gradient(0deg, rgba(8,29,49,.88), rgba(8,29,49,.05)),
+                url('https://commons.wikimedia.org/wiki/Special:FilePath/Trekking_to_Everest_Base_Camp.jpg?width=1200')
+                center/cover no-repeat;
+            transition: background-image .3s ease;
+        }
+
+        /* DIFFERENT NEPAL IMAGE FOR REGISTRATION */
+
+        .auth-photo.register-photo {
+            background:
+                linear-gradient(0deg, rgba(8,29,49,.88), rgba(8,29,49,.05)),
+                url('https://commons.wikimedia.org/wiki/Special:FilePath/Trekking._At_annapurna_base_camp.jpg?width=1200')
+                center/cover no-repeat;
+        }
+
+        .auth-photo h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 40px;
+            line-height: 1.15;
+            margin-bottom: 15px;
+        }
+
+        .auth-photo p {
+            line-height: 1.7;
+            color: rgba(255,255,255,.85);
+        }
+
+        .photo-credit {
+            margin-top: 15px;
+            font-size: 10px;
+            color: rgba(255,255,255,.75);
+        }
+
+        .photo-credit a {
+            color: white;
+        }
+
+        .auth-form-area {
+            padding: 50px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-brand {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 28px;
+        }
+
+        .auth-brand span { color: #15966B; }
+
+        .auth-form-area h2 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .subtext {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 23px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #EEF3F2;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            width: 50%;
+            border: 0;
+            padding: 12px;
+            border-radius: 9px;
+            background: transparent;
+            color: #718096;
+            font-weight: 700;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--navy);
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+        }
+
+        .field { margin-bottom: 15px; }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #DCE5E5;
+            border-radius: 10px;
+            background: #FAFCFB;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: #24B987;
+            box-shadow: 0 0 0 3px rgba(85,230,176,.13);
+        }
+
+        .auth-submit {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .form-footer {
+            text-align: center;
+            font-size: 13px;
+            color: #718096;
+            margin-top: 20px;
+        }
+
+        .form-footer button {
+            border: none;
+            background: none;
+            color: #15966B;
+            font-weight: 800;
+        }
+
+        .form-message {
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .success { background: #E5FFF4; color: #08784F; }
+        .error { background: #FFF0F0; color: #B42318; }
+        .form-message ul { padding-left: 18px; }
+        .hidden { display: none !important; }
+
+        .user-welcome {
+            padding: 20px;
+            background: #F2F8F5;
+            border-radius: 14px;
+        }
+
+        @media(max-width: 900px) {
+            .trek-grid { grid-template-columns: repeat(2, 1fr); }
+            .auth-layout { max-width: 620px; grid-template-columns: 1fr; }
+            .auth-photo { min-height: 270px; padding: 30px; }
+        }
+
+        @media(max-width: 600px) {
+            .navbar { padding: 20px; }
+            .nav-links { gap: 10px; }
+            .nav-links a { font-size: 11px; }
+            .hero { min-height: 720px; padding: 120px 7% 60px; }
+            .hero h1 { font-size: 48px; }
+            .stats { gap: 20px; flex-wrap: wrap; }
+            .section { padding: 60px 6%; }
+            .section-heading h2 { font-size: 31px; }
+            .trek-grid { grid-template-columns: 1fr; }
+            .auth-section { padding: 90px 15px 40px; }
+            .auth-form-area { padding: 35px 24px; }
+            .auth-photo h2 { font-size: 31px; }
+            .outline-btn { margin: 12px 0 0; }
+        }
+    </style>
 </head>
+
 <body>
 
-  <div class="top-bar">
-    <div class="top-bar-inner">
-      <span><i class="fa-solid fa-mountain-sun"></i> TrekConnect — Nepal Trekking Portal</span>
-      <span id="session-indicator" class="role-badge">Role: Unauthorized Visitor</span>
+<header class="navbar">
+    <div class="brand">Trek<span>Connect.</span></div>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#treks">Explore Treks</a>
+
+        @guest
+            <a href="#account" class="nav-login" onclick="showAuth('login')">Login</a>
+            <a href="#account" class="nav-register" onclick="showAuth('register')">Join Us</a>
+        @else
+            <a href="#account">My Account</a>
+        @endguest
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <div class="eyebrow">Discover the beauty of Nepal</div>
+
+        <h1>Your next great <span>adventure</span> starts here.</h1>
+
+        <p class="hero-description">
+            Discover Nepal's breathtaking trails, create personalized
+            trekking itineraries and experience the Himalayas with confidence.
+        </p>
+
+        <button class="primary-btn"
+            onclick="document.getElementById('treks').scrollIntoView({behavior:'smooth'})">
+            Explore Treks →
+        </button>
+
+        @guest
+            <button class="outline-btn" onclick="showAuth('register')">
+                Start Planning
+            </button>
+        @endguest
+
+        <div class="stats">
+            <div class="stat"><strong>01</strong><small>Discover routes</small></div>
+            <div class="stat"><strong>02</strong><small>Plan your journey</small></div>
+            <div class="stat"><strong>03</strong><small>Explore Nepal</small></div>
+        </div>
     </div>
-  </div>
+</section>
 
-  <header>
-    <div class="nav-inner">
-      <button type="button" class="brand" onclick="switchPage('landing')">
-        <div class="brand-icon"><i class="fa-solid fa-person-hiking"></i></div>
-        <div>
-          <div class="brand-title">Trek<span>Connect</span></div>
-          <div class="brand-sub">Landing, Login &amp; Registration</div>
-        </div>
-      </button>
-
-      <nav class="nav-links">
-        <button id="nav-landing" type="button" class="nav-btn active" onclick="switchPage('landing')">Landing</button>
-        <button id="nav-login" type="button" class="nav-btn" onclick="switchPage('login')">Login</button>
-        <button id="nav-register" type="button" class="nav-btn" onclick="switchPage('register')">Register</button>
-      </nav>
+<section class="section" id="treks">
+    <div class="section-heading">
+        <small>Find your next adventure</small>
+        <h2>Explore Nepal's iconic treks</h2>
     </div>
-  </header>
 
-  <main>
-    <!-- LANDING PAGE -->
-    <section id="page-landing">
-      <div class="hero">
-        <span class="hero-tag">Blue &amp; White Theme</span>
-        <h1>Plan Safe, Acclimatization-Aware Treks Across Nepal</h1>
-        <p>Explore trekking routes, prepare itineraries with altitude &amp; budget constraints, and connect with guides.</p>
+    <div class="trek-grid">
+        <article class="trek-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ama_Dablam,_Nepal.jpg?width=700"
+                alt="Ama Dablam, Everest region">
+            <div class="trek-info">
+                <h3>Everest Base Camp</h3>
+                <p>12–14 days · Maximum altitude 5,364m</p>
+            </div>
+        </article>
 
-        <div id="landing-user-banner" class="user-banner hidden">
-          <span id="landing-user-text"></span>
-          <button type="button" class="btn-white" onclick="logoutUser()">Logout</button>
+        <article class="trek-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Annapurna_South_and_Machapuchare_from_Ghandruk_2.jpg?width=700"
+                alt="Annapurna and Machhapuchhre">
+            <div class="trek-info">
+                <h3>Annapurna Circuit</h3>
+                <p>12–16 days · Thorong La 5,416m</p>
+            </div>
+        </article>
+
+        <article class="trek-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Around_Kyanjin_Valley,_Langtang_National_Park,_Rasuwa,_Nepal_24.jpg?width=700"
+                alt="Kyanjin Valley, Langtang">
+            <div class="trek-info">
+                <h3>Langtang Valley</h3>
+                <p>7–9 days · Kyanjin area 3,870m</p>
+            </div>
+        </article>
+
+        <article class="trek-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mardi_Himal_basecamp_panorama.jpg?width=700"
+                alt="Mardi Himal Base Camp">
+            <div class="trek-info">
+                <h3>Mardi Himal</h3>
+                <p>5–7 days · High Camp and viewpoint</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="auth-section" id="account">
+    <div class="auth-layout">
+
+        <div class="auth-photo" id="auth-photo">
+            <div class="eyebrow" id="photo-eyebrow">The Himalayas are calling</div>
+            <h2 id="photo-heading">Every journey begins with a single step.</h2>
+            <p id="photo-description">
+                Discover the trails of Everest and experience the beauty
+                of Nepal's incredible mountains.
+            </p>
+            <div class="photo-credit" id="photo-credit">
+                Photo: <a href="https://commons.wikimedia.org/wiki/File:Trekking_to_Everest_Base_Camp.jpg"
+                    target="_blank" rel="noopener">Everest Base Camp</a>
+                · Wikimedia Commons
+            </div>
         </div>
 
-        <div id="landing-cta-buttons" class="hero-actions">
-          <button type="button" class="btn-white" onclick="switchPage('register')">Register</button>
-          <button type="button" class="btn-outline-white" onclick="switchPage('login')">Login</button>
+        <div class="auth-form-area">
+            <div class="auth-brand">Trek<span>Connect.</span></div>
+
+            @auth
+                <div class="user-welcome">
+                    <h2>Welcome, {{ Auth::user()->name }}!</h2>
+                    <p class="subtext">You're signed in to TrekConnect.</p>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="primary-btn" type="submit">Logout</button>
+                    </form>
+                </div>
+            @else
+                <h2 id="auth-heading">Welcome back!</h2>
+                <p class="subtext" id="auth-subheading">
+                    Sign in to continue your trekking journey.
+                </p>
+
+                <div class="tabs">
+                    <button type="button" class="tab active" id="login-tab"
+                        onclick="showAuth('login')">Login</button>
+
+                    <button type="button" class="tab" id="register-tab"
+                        onclick="showAuth('register')">Register</button>
+                </div>
+
+                @if(session('success'))
+                    <div class="form-message success">{{ session('success') }}</div>
+                @endif
+
+                @if($errors->any())
+                    <div class="form-message error">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form id="login-form" method="POST" action="{{ route('login') }}">
+                    @csrf
+
+                    <div class="field">
+                        <label>Email address</label>
+                        <input type="email" name="email" value="{{ old('email') }}"
+                            placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" name="password"
+                            placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="primary-btn auth-submit">
+                        Login to TrekConnect →
+                    </button>
+
+                    <div class="form-footer">
+                        Don't have an account?
+                        <button type="button" onclick="showAuth('register')">Register</button>
+                    </div>
+                </form>
+
+                <form id="register-form" class="hidden"
+                    method="POST" action="{{ route('register') }}">
+                    @csrf
+
+                    <div class="field">
+                        <label>Full name</label>
+                        <input type="text" name="name" value="{{ old('name') }}"
+                            placeholder="Your full name" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Email address</label>
+                        <input type="email" name="email" value="{{ old('email') }}"
+                            placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" name="password"
+                            placeholder="At least 8 characters" minlength="8" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Confirm password</label>
+                        <input type="password" name="password_confirmation"
+                            placeholder="Enter password again" minlength="8" required>
+                    </div>
+
+                    <button type="submit" class="primary-btn auth-submit">
+                        Create My Account →
+                    </button>
+
+                    <div class="form-footer">
+                        Already have an account?
+                        <button type="button" onclick="showAuth('login')">Login</button>
+                    </div>
+                </form>
+            @endauth
         </div>
-      </div>
+    </div>
+</section>
 
-      <h2 class="section-title">Featured Trekking Routes</h2>
-      <div id="trek-cards" class="cards-grid"></div>
-    </section>
+<script>
+    function showAuth(type) {
+        const login = type === 'login';
 
-    <!-- LOGIN PAGE -->
-    <section id="page-login" class="hidden">
-      <div class="auth-box">
-        <div class="auth-header">
-          <h2>Login</h2>
-          <p>Sign in to your TrekConnect account</p>
-        </div>
+        const photo = document.getElementById('auth-photo');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
 
-        <form onsubmit="handleLogin(event)">
-          <div class="form-group">
-            <label>Email Address</label>
-            <input id="login-email" type="email" required placeholder="anish@example.com" />
-          </div>
+        if (!photo || !loginForm || !registerForm) return;
 
-          <div class="form-group">
-            <label>Password</label>
-            <input id="login-password" type="password" required placeholder="••••••••" />
-          </div>
+        loginForm.classList.toggle('hidden', !login);
+        registerForm.classList.toggle('hidden', login);
 
-          <div class="form-group">
-            <label>Role</label>
-            <select id="login-role">
-              <option value="Trekker">Trekker</option>
-              <option value="Trekking Guide">Trekking Guide</option>
-              <option value="Administrator">Administrator</option>
-            </select>
-          </div>
+        document.getElementById('login-tab').classList.toggle('active', login);
+        document.getElementById('register-tab').classList.toggle('active', !login);
 
-          <button type="submit" class="btn-primary">Login</button>
-        </form>
+        document.getElementById('auth-heading').textContent =
+            login ? 'Welcome back!' : 'Create your account';
 
-        <div id="login-message" class="status-box status-success hidden"></div>
+        document.getElementById('auth-subheading').textContent =
+            login
+                ? 'Sign in to continue your trekking journey.'
+                : 'Join TrekConnect and start planning your adventure.';
 
-        <div class="auth-switch">
-          Need an account?
-          <button type="button" class="link-btn" onclick="switchPage('register')">Register</button>
-        </div>
-      </div>
-    </section>
+        photo.classList.toggle('register-photo', !login);
 
-    <!-- REGISTRATION PAGE -->
-    <section id="page-register" class="hidden">
-      <div class="auth-box">
-        <div class="auth-header">
-          <h2>Register</h2>
-          <p>Create a new TrekConnect account</p>
-        </div>
+        document.getElementById('photo-eyebrow').textContent =
+            login ? 'The Himalayas are calling' : 'Your adventure starts here';
 
-        <form onsubmit="handleRegister(event)">
-          <div class="form-group">
-            <label>Full Name</label>
-            <input id="reg-name" type="text" required placeholder="Anish Karki" />
-          </div>
+        document.getElementById('photo-heading').textContent =
+            login
+                ? 'Every journey begins with a single step.'
+                : 'Make your next journey unforgettable.';
 
-          <div class="form-group">
-            <label>Email Address</label>
-            <input id="reg-email" type="email" required placeholder="anish@example.com" />
-          </div>
+        document.getElementById('photo-description').textContent =
+            login
+                ? 'Discover the trails of Everest and experience the beauty of Nepal.'
+                : 'From Annapurna Base Camp to the highest Himalayan trails, your journey starts with TrekConnect.';
 
-          <div class="form-group">
-            <label>Role</label>
-            <select id="reg-role">
-              <option value="Trekker">Trekker</option>
-              <option value="Trekking Guide">Trekking Guide</option>
-            </select>
-          </div>
+        document.getElementById('photo-credit').innerHTML = login
+            ? 'Photo: <a href="https://commons.wikimedia.org/wiki/File:Trekking_to_Everest_Base_Camp.jpg" target="_blank" rel="noopener">Everest Base Camp</a> · Wikimedia Commons'
+            : 'Photo: <a href="https://commons.wikimedia.org/wiki/File:Trekking._At_annapurna_base_camp.jpg" target="_blank" rel="noopener">Annapurna Base Camp</a> · Wikimedia Commons';
 
-          <div class="form-group">
-            <label>Password</label>
-            <input id="reg-password" type="password" required minlength="6" placeholder="At least 6 characters" />
-          </div>
-
-          <div class="form-group">
-            <label>Confirm Password</label>
-            <input id="reg-confirm" type="password" required minlength="6" placeholder="Repeat password" />
-          </div>
-
-          <button type="submit" class="btn-primary">Register</button>
-        </form>
-
-        <div id="register-message" class="status-box hidden"></div>
-
-        <div class="auth-switch">
-          Already have an account?
-          <button type="button" class="link-btn" onclick="switchPage('login')">Login</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    TrekConnect — Landing, Login &amp; Registration
-  </footer>
-
-  <script>
-    const ROUTES = [
-      { name: 'Everest Base Camp', days: '12–14 Days', maxAlt: '5,364m', grade: 'Moderate–Strenuous' },
-      { name: 'Annapurna Circuit', days: '12–16 Days', maxAlt: '5,416m', grade: 'Moderate–Strenuous' },
-      { name: 'Langtang Valley', days: '7–9 Days', maxAlt: '4,984m', grade: 'Moderate' },
-      { name: 'Mardi Himal Trek', days: '5–7 Days', maxAlt: '4,500m', grade: 'Easy–Moderate' }
-    ];
-
-    let activeUser = null;
-
-    function renderRoutes() {
-      const container = document.getElementById('trek-cards');
-      container.innerHTML = ROUTES.map(r => `
-        <div class="card">
-          <div class="card-top">
-            <h3>${r.name}</h3>
-            <span class="pill-blue">${r.days}</span>
-          </div>
-          <p>Max Elevation: <strong>${r.maxAlt}</strong></p>
-          <p>Difficulty: ${r.grade}</p>
-        </div>
-      `).join('');
+        document.getElementById('account').scrollIntoView({behavior: 'smooth'});
     }
 
-    function updateSessionUI() {
-      const indicator = document.getElementById('session-indicator');
-      const banner = document.getElementById('landing-user-banner');
-      const bannerText = document.getElementById('landing-user-text');
-      const ctas = document.getElementById('landing-cta-buttons');
+    @if($errors->any() && old('name'))
+        showAuth('register');
+    @endif
+</script>
 
-      if (activeUser) {
-        indicator.textContent = `Signed in: ${activeUser.name} (${activeUser.role})`;
-        bannerText.innerHTML = `Signed in as <strong>${activeUser.name}</strong> (${activeUser.role} • ${activeUser.email})`;
-        banner.classList.remove('hidden');
-        ctas.classList.add('hidden');
-      } else {
-        indicator.textContent = 'Role: Unauthorized Visitor';
-        banner.classList.add('hidden');
-        ctas.classList.remove('hidden');
-      }
-    }
-
-    function switchPage(page) {
-      ['landing', 'login', 'register'].forEach(p => {
-        document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
-        document.getElementById(`nav-${p}`).classList.toggle('active', p === page);
-      });
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const role = document.getElementById('login-role').value;
-      const name = email.split('@')[0];
-      activeUser = { name, email, role };
-      updateSessionUI();
-
-      const msg = document.getElementById('login-message');
-      msg.textContent = `Logged in as ${name} (${role}).`;
-      msg.classList.remove('hidden');
-
-      setTimeout(() => {
-        msg.classList.add('hidden');
-        switchPage('landing');
-      }, 700);
-    }
-
-    function handleRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById('reg-name').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const role = document.getElementById('reg-role').value;
-      const password = document.getElementById('reg-password').value;
-      const confirm = document.getElementById('reg-confirm').value;
-      const msg = document.getElementById('register-message');
-
-      if (password !== confirm) {
-        msg.className = 'status-box status-error';
-        msg.textContent = 'Passwords do not match.';
-        return;
-      }
-
-      activeUser = { name, email, role };
-      updateSessionUI();
-
-      msg.className = 'status-box status-success';
-      msg.textContent = `Account created for ${name} (${role}).`;
-
-      setTimeout(() => {
-        msg.classList.add('hidden');
-        msg.className = 'status-box hidden';
-        switchPage('landing');
-      }, 700);
-    }
-
-    function logoutUser() {
-      activeUser = null;
-      updateSessionUI();
-    }
-
-    renderRoutes();
-    updateSessionUI();
-  </script>
 </body>
 </html>
