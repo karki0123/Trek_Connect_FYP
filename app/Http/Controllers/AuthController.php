@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    /**
+     * Register a new TrekConnect user.
+     */
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -20,6 +23,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
+            'role' => 'trekker',
         ]);
 
         Auth::login($user);
@@ -30,6 +34,9 @@ class AuthController extends Controller
             ->with('success', 'Your TrekConnect account has been created!');
     }
 
+    /**
+     * Log in an existing user.
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -40,8 +47,17 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->route('home')
-                ->with('success', 'Welcome back to TrekConnect!');
+            $user = Auth::user();
+
+            if ($user->role === 'admin') {
+                return redirect()->route('admin.dashboard');
+            }
+
+            if ($user->role === 'guide') {
+                return redirect()->route('guide.dashboard');
+            }
+
+            return redirect()->route('trekker.dashboard');
         }
 
         return back()
@@ -49,6 +65,9 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
+    /**
+     * Log out the authenticated user.
+     */
     public function logout(Request $request)
     {
         Auth::logout();
