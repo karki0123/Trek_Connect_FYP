@@ -21,7 +21,6 @@ Route::post('/register', [AuthController::class, 'register'])
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login');
 
-
 // ==========================================
 // AUTHENTICATED ROUTES
 // ==========================================
@@ -32,31 +31,19 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-
-    // ======================================
-    // TREKKER DASHBOARD
-    // ======================================
-
+    // Trekker dashboard
     Route::get('/trekker/dashboard', function () {
         return 'Welcome to TrekConnect Trekker Dashboard!';
     })->middleware('role:trekker')
       ->name('trekker.dashboard');
 
-
-    // ======================================
-    // GUIDE DASHBOARD
-    // ======================================
-
+    // Guide dashboard
     Route::get('/guide/dashboard', function () {
         return 'Welcome to TrekConnect Guide Dashboard!';
     })->middleware('role:guide')
       ->name('guide.dashboard');
 
-
-    // ======================================
-    // ADMIN DASHBOARD
-    // ======================================
-
+    // Admin dashboard
     Route::get('/admin/dashboard', function () {
         return 'Welcome to TrekConnect Admin Dashboard!';
     })->middleware('role:admin')
