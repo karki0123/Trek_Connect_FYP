@@ -1,8 +1,8 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TrekRouteController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -12,6 +12,10 @@ use App\Http\Controllers\AuthController;
 Route::get('/', function () {
     return view('trekconnect');
 })->name('home');
+
+// Trek list page
+Route::get('/treks', [TrekRouteController::class, 'index'])
+    ->name('treks.index');
 
 // User registration
 Route::post('/register', [AuthController::class, 'register'])
